@@ -1,314 +1,206 @@
-# AI HUB
+<p align="center">
+    <br>
+    <img src="https://huggingface.co/landing/assets/tokenizers/tokenizers-logo.png" width="600"/>
+    <br>
+<p>
+<p align="center">
+    <a href="https://github.com/huggingface/tokenizers/actions"><img alt="Build" src="https://github.com/huggingface/tokenizers/workflows/Rust/badge.svg"></a>
+    <a href="https://crates.io/crates/tokenizers"><img alt="Crates.io" src="https://img.shields.io/crates/v/tokenizers.svg"></a>
+    <a href="https://docs.rs/tokenizers/"><img alt="Docs" src="https://docs.rs/tokenizers/badge.svg"></a>
+    <a href="#footprint"><img alt="Size" src="https://img.shields.io/badge/gzipped-325%20KB-brightgreen"></a>
+    <a href="https://github.com/huggingface/tokenizers/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/huggingface/tokenizers.svg?color=blue&cachedrop"></a>
+</p>
 
-> **Espelhamento do tokenizers (huggingface/tokenizers)**
+The SOTA tokenization library on all languages, all models, all hardwares. 
 
-O repositório principal do AI HUB contendo a interface web (Next.js/React), API própria, autenticação, orquestração e camada de controle.
+Our goal with `tokenizers` is to develop and maintain the industry's standard tokenization engine, making it the defacto place for everyone to contribute to the whole ecosystem.
 
----
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://huggingface.co/spaces/sbrandeis/tokenizers-v1-compat/resolve/main/banner-dark.png">
+  <img alt="tokenizers v1.0.0 progress" src="https://huggingface.co/spaces/sbrandeis/tokenizers-v1-compat/resolve/main/banner-light.png">
+</picture>
 
-## 🎯 Responsabilidade
+### Release candidate: v1.0.0.rc.x
 
-- **Interface Web**: Aplicação Next.js com React, Tailwind CSS, tema escuro, layout responsivo
-- **API Própria**: Endpoints REST para health, status, modelos, chat/completions, embeddings, agentes, ferramentas, providers, plugins, skills, MCP
-- **Autenticação & Sessões**: Gerenciamento de usuários, sessões de chat, histórico persistente
-- **Orquestração**: Roteamento entre camada de controle e camada computacional
-- **Dashboard**: System status, configurações, gerenciamento de agents/models/providers/tools/plugins/skills/MCP/hooks/rules
+As we are switching from 0.23 to v1.0.0, the current library does not ship all features. See the [roadmap](https://huggingface.co/docs/tokenizers/roadmap) for what is missing, what is planned, and what to do in the meantime.
+We will publish a blog about what breaking changes we introduced. We strived to keep them as small as possible.
 
----
 
-## 🏗️ Arquitetura
-
-```
-ai-hub-mirror-tokenizers/
-├── apps/
-│   ├── web/                 # Next.js 14+ App Router
-│   │   ├── src/
-│   │   │   ├── app/         # App Router pages
-│   │   │   ├── components/  # React components
-│   │   │   ├── lib/         # Utilities, hooks, contexts
-│   │   │   ├── styles/      # Tailwind, global styles
-│   │   │   └── types/       # TypeScript types
-│   │   ├── public/          # Static assets
-│   │   ├── package.json
-│   │   ├── tsconfig.json
-│   │   ├── next.config.js
-│   │   ├── tailwind.config.ts
-│   │   └── .env.example
-│   └── api/                 # API routes (integrated in web/app/api)
-├── packages/
-│   ├── contracts/           # Shared TypeScript contracts (Zod schemas)
-│   │   ├── src/
-│   │   │   ├── api/         # API contracts
-│   │   │   ├── agent/       # Agent engine contracts
-│   │   │   ├── execution/   # Execution engine contracts
-│   │   │   ├── inference/   # Inference engine contracts
-│   │   │   ├── model/       # Model engine contracts
-│   │   │   ├── provider/    # Provider adapter contracts
-│   │   │   ├── runtime/     # Native runtime contracts
-│   │   │   ├── registry/    # Model/Package registry contracts
-│   │   │   ├── context/     # Context engine contracts
-│   │   │   ├── memory/      # Memory engine contracts
-│   │   │   ├── tool/        # Tool engine contracts
-│   │   │   ├── workflow/    # Workflow engine contracts
-│   │   │   ├── plugin/      # Plugin engine contracts
-│   │   │   ├── skill/       # Skill engine contracts
-│   │   │   ├── mcp/         # MCP adapter contracts
-│   │   │   ├── hook/        # Hook engine contracts
-│   │   │   ├── rule/        # Rule engine contracts
-│   │   │   ├── storage/     # Storage provider contracts
-│   │   │   ├── compute/     # Compute provider contracts
-│   │   │   └── recovery/    # Recovery engine contracts
-│   │   └── package.json
-│   ├── ui/                  # Shared UI components
-│   │   ├── src/components/
-│   │   └── package.json
-│   └── config/              # Shared configuration (ESLint, Prettier, TSConfig)
-├── infrastructure/
-│   ├── cloudflare/          # Cloudflare Workers/Pages config
-│   ├── docker/              # Docker files for local/production
-│   └── github-actions/      # CI/CD workflows
-├── docs/
-│   ├── ARCHITECTURE.md
-│   ├── API_CONTRACTS.md
-│   ├── DEPLOYMENT.md
-│   └── DEVELOPMENT_GUIDE.md
-├── .github/
-│   └── workflows/
-├── .gitignore
-├── .env.example
-├── package.json             # Root workspace (pnpm/turbo)
-├── pnpm-workspace.yaml
-├── turbo.json
-├── tsconfig.base.json
-├── README.md
-├── PROJECT_STATUS.md
-├── ROADMAP.md
-├── REPOSITORIES.md
-├── COPYRIGHT.md
-├── THIRD_PARTY_NOTICES.md
-├── DEPENDENCIES.md
-├── MODEL_LICENSES.md
-└── LICENSE_POLICY.md
-```
-
----
-
-## 📋 Contratos Principais
-
-### API Endpoints (v1)
-
-| Método | Endpoint | Descrição |
-|--------|----------|-----------|
-| GET | `/api/health` | Health check básico |
-| GET | `/api/status` | Status detalhado do sistema |
-| GET | `/v1/models` | Listar modelos disponíveis |
-| POST | `/v1/chat/completions` | Chat completion (streaming) |
-| POST | `/v1/embeddings` | Gerar embeddings |
-| GET | `/v1/agents` | Listar agentes |
-| POST | `/v1/agents/execute` | Executar agente |
-| GET | `/v1/tools` | Listar ferramentas |
-| POST | `/v1/tools/execute` | Executar ferramenta |
-| GET | `/v1/providers` | Listar providers |
-| GET | `/v1/plugins` | Listar plugins |
-| GET | `/v1/skills` | Listar skills |
-| GET | `/v1/mcp` | Listar servidores MCP |
-
-### Internal Contracts (packages/contracts)
-
-- **AgentEngine**: `plan()`, `execute()`, `observe()`, `reflect()`
-- **ExecutionEngine**: `runCommand()`, `readFile()`, `writeFile()`, `editFile()`
-- **InferenceEngine**: `complete()`, `stream()`, `embed()`, `cancel()`
-- **ModelEngine**: `load()`, `unload()`, `list()`, `getInfo()`
-- **ModelProvider**: `fetchModels()`, `resolveModel()`, `validateLicense()`
-- **NativeRuntime**: `init()`, `loadModel()`, `infer()`, `unload()`
-- **ModelRegistry**: `register()`, `resolve()`, `verifyChecksum()`, `getManifest()`
-- **PackageRegistry**: `cache()`, `resolve()`, `verify()`, `buildOffline()`
-- **ContextEngine**: `build()`, `compress()`, `retrieve()`, `summarize()`
-- **MemoryEngine**: `store()`, `recall()`, `search()`, `consolidate()`
-- **ToolEngine**: `register()`, `execute()`, `validate()`, `list()`
-- **WorkflowEngine**: `define()`, `execute()`, `pause()`, `resume()`
-- **PluginEngine**: `load()`, `unload()`, `registerHook()`, `executeHook()`
-- **SkillEngine**: `load()`, `execute()`, `validate()`
-- **McpEngine**: `connect()`, `listTools()`, `callTool()`, `disconnect()`
-- **HookEngine**: `register()`, `trigger()`, `unregister()`
-- **RuleEngine**: `evaluate()`, `register()`, `list()`
-- **StorageProvider**: `read()`, `write()`, `delete()`, `list()`
-- **ComputeProvider**: `allocate()`, `deallocate()`, `execute()`, `status()`
-- **RecoveryEngine**: `backup()`, `restore()`, `verify()`, `schedule()`
-
----
-
-## 🚀 Quick Start
-
-### Pré-requisitos
-
-- Node.js 20+
-- pnpm 9+
-- Git
-
-### Instalação
+# Installation
 
 ```bash
-# Clone
-git clone https://github.com/alfredo1995/ai-hub-mirror-tokenizers.git
-cd ai-hub-mirror-tokenizers
-
-# Install dependencies
-pnpm install
-
-# Build all packages
-pnpm build
-
-# Development
-pnpm dev
-
-# Production build
-pnpm build:prod
+pip install --pre tokenizers
 ```
 
-### Variáveis de Ambiente
+For Rust, add the crate to your `Cargo.toml`:
 
-```bash
-cp apps/web/.env.example apps/web/.env.local
-# Edite apps/web/.env.local com suas configurações
+```toml
+[dependencies]
+tokenizers = "1.0.0-rc.5"
 ```
 
----
+Downloading from the Hub (`http`) is an opt-in feature. Training is not in this crate yet: use
+the `tk-train` crate directly. The crate's
+[Using the rust crate](tokenizers/README.md#using-the-rust-crate) section lists every feature and how to
+build a smaller binary.
 
-## 🧪 Testes
+# Usage
 
-```bash
-# Unit tests
-pnpm test
-
-# Integration tests
-pnpm test:integration
-
-# E2E tests
-pnpm test:e2e
-
-# Type checking
-pnpm typecheck
-
-# Linting
-pnpm lint
+```python
+>>> from tokenizers import Tokenizer
+>>> tokenizer = Tokenizer.from_pretrained("meta-llama/Llama-3.1-8B")   # or .from_file(path)
+>>> compiled = tokenizer.compile()
+>>> compiled.encode("Hello, y'all! How are you 😁 ?")
+Encoding(ids=[128000, 9906, 11, 379, 65948, 0, 2650, 527, 499, 27623, 223, 949], type_ids=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], attention_mask=[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+>>> compiled.encode(("What is this?", "A pair.")).type_ids
+[0, 0, 0, 0, 0, 1, 1, 1, 1]
+>>> compiled.tokenize("Hello")
+['<|begin_of_text|>', 'Hello']
+>>> compiled.decode([15339, 1917])
+'hello world'
+>>> compiled.decode_tokens(compiled.encode("Hello"))
+['<|begin_of_text|>', 'Hello']
 ```
 
----
+`Tokenizer` holds the `tokenizer.json` config and can be edited (e.g. `tokenizer.truncation = ...`);
+`compile()` builds the `CompiledTokenizer` that encodes and decodes.
 
-## 📦 Deploy
+# Performances
 
-### Cloudflare Pages (Camada de Controle)
 
-```bash
-# Build
-pnpm build:cloudflare
+<img width="1238" height="677" alt="image" src="https://github.com/user-attachments/assets/49c672aa-f7c3-4eb5-a89c-99703f8ee38f" />
+For more details, checkout https://huggingface-tokenizers-v1.static.hf.space/index.html.
 
-# Deploy
-pnpm deploy:cloudflare
-```
+# Bindings
 
-### Docker (Camada Computacional)
+| | status |
+|---|---|
+| [Rust](tokenizers) | ✅ reference implementation |
+| [Python](bindings/python) | ✅ |
+| [Node.js](bindings/node) | ✅ |
+| [WebAssembly](bindings/wasm) | ✅ `tokenizers-wasm` on npm |
+| C / C++ / Java / Go/ etc | 🚧 planned |
+| [Ruby](https://github.com/ankane/tokenizers-ruby) | community, external repo |
 
-```bash
-docker build -t ai-hub-mirror-tokenizers-runtime ./infrastructure/docker
-docker run -d -p 8080:8080 ai-hub-mirror-tokenizers-runtime
-```
+<a name="footprint"></a>
 
----
+# Crate details
 
-## 📁 Estrutura de Diretórios Inicial
+## Crate size
 
-```
-ai-hub-mirror-tokenizers/
-├── apps/web/src/
-│   ├── app/
-│   │   ├── (auth)/
-│   │   │   ├── login/
-│   │   │   └── register/
-│   │   ├── (dashboard)/
-│   │   │   ├── chat/
-│   │   │   ├── history/
-│   │   │   ├── agents/
-│   │   │   ├── models/
-│   │   │   ├── providers/
-│   │   │   ├── tools/
-│   │   │   ├── plugins/
-│   │   │   ├── skills/
-│   │   │   ├── mcp/
-│   │   │   ├── hooks/
-│   │   │   ├── rules/
-│   │   │   ├── infrastructure/
-│   │   │   ├── system-status/
-│   │   │   └── settings/
-│   │   ├── api/
-│   │   │   ├── health/
-│   │   │   ├── status/
-│   │   │   └── v1/
-│   │   │       ├── models/
-│   │   │       ├── chat/
-│   │   │       ├── embeddings/
-│   │   │       ├── agents/
-│   │   │       ├── tools/
-│   │   │       ├── providers/
-│   │   │       ├── plugins/
-│   │   │       ├── skills/
-│   │   │       └── mcp/
-│   │   ├── layout.tsx
-│   │   ├── page.tsx
-│   │   └── globals.css
-│   ├── components/
-│   │   ├── ui/
-│   │   ├── chat/
-│   │   ├── sidebar/
-│   │   ├── layout/
-│   │   └── forms/
-│   ├── lib/
-│   │   ├── api/
-│   │   ├── auth/
-│   │   ├── hooks/
-│   │   ├── contexts/
-│   │   └── utils/
-│   └── types/
-├── packages/contracts/src/
-│   └── (contracts conforme listado acima)
-└── packages/ui/src/components/
-```
+<img width="784" height="945" alt="image" src="https://github.com/user-attachments/assets/3cd1d537-2a39-4f1c-8863-c79c28c880a7" />
 
----
+## Sub-crates
 
-## 🔗 Repositórios Relacionados
+<details>
+<summary><b><code>tk-encode</code></b> — the inference engine</summary>
 
-| Repositório | Responsabilidade |
-|-------------|------------------|
-| [ai-hub-mirror-tokenizers-core](https://github.com/alfredo1995/ai-hub-mirror-tokenizers-core) | Motor próprio do agente |
-| [ai-hub-mirror-tokenizers-runtime](https://github.com/alfredo1995/ai-hub-mirror-tokenizers-runtime) | Runtime nativo e inferência |
-| [ai-hub-mirror-tokenizers-models](https://github.com/alfredo1995/ai-hub-mirror-tokenizers-models) | Registro e gerenciamento de modelos |
-| [ai-hub-mirror-tokenizers-vendor](https://github.com/alfredo1995/ai-hub-mirror-tokenizers-vendor) | Dependências externas arquivadas |
-| [ai-hub-mirror-tokenizers-tools](https://github.com/alfredo1995/ai-hub-mirror-tokenizers-tools) | Ferramentas de execução |
-| [ai-hub-mirror-tokenizers-extensions](https://github.com/alfredo1995/ai-hub-mirror-tokenizers-extensions) | Plugins, Skills, MCP, Hooks, Rules, Agents |
-| [ai-hub-mirror-tokenizers-sdk](https://github.com/alfredo1995/ai-hub-mirror-tokenizers-sdk) | SDK e contratos públicos |
-| [ai-hub-mirror-tokenizers-infrastructure](https://github.com/alfredo1995/ai-hub-mirror-tokenizers-infrastructure) | Infraestrutura e deploy |
-| [ai-hub-mirror-tokenizers-recovery](https://github.com/alfredo1995/ai-hub-mirror-tokenizers-recovery) | Backups e recuperação operacional |
-| [ai-hub-mirror-tokenizers-packages](https://github.com/alfredo1995/ai-hub-mirror-tokenizers-packages) | Registro de pacotes e dependências |
-| [ai-hub-mirror-tokenizers-survival-tests](https://github.com/alfredo1995/ai-hub-mirror-tokenizers-survival-tests) | Testes de independência tecnológica |
+The models (BPE, Unigram, WordPiece, WordLevel) and the full pipeline: `Normalizer`,
+`PreTokenizer`, `Model`, `PostProcessor`, `Decoder`.
 
----
+**Why separate:** you don't need all features to serve a model in production settings. Splitting it from training
+means a serving binary never links a trainer, a corpus reader, legacy converters, etc.
+</details>
 
-## 📄 Licenciamento
+<details>
+<summary><b><code>bitcannon</code></b> — bitstream pre-tokenization</summary>
 
-Código original: **Proprietário** — Todos os direitos reservados.
+Unicode tag classification plus pre-tokenization as a **bitstream program**. Follows *Interleaved Bitstream Execution for Multi-Pattern Regex Matching on GPUs*
+(MICRO'25, [10.1145/3725843.3756052](https://doi.org/10.1145/3725843.3756052)) but we added our own algorithm to make sure we don't need a parabix engine. 
+Characters are first classified into "tags", which use a sparse table generated when compiling `bitcannon`. This means there are 0 depencencies to the heavy unicode tables.
 
-Componentes de terceiros: Ver [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) e [DEPENDENCIES.md](DEPENDENCIES.md).
+Ships byte-exact grammars for gpt2 / ByteLevel, cl100k, o200k, tekken, deepseek and kimi-k2.
+The classes or tags each have a high and low nibble (encoded on a u8), and carry refinement when needed. Using u8 tags allows us to leverage less bitsream, meaning have a simpler / faster pre tokenization.
 
----
+**Why separate:** we just thought it might be useful to some people someday. As far as we know, this implementation is the fastest for every single pretokenizer regex on CPU.
+</details>
 
-## 📊 Status do Projeto
+<details>
+<summary><b><code>tk-serialize</code></b> — the reader</summary>
 
-Ver [PROJECT_STATUS.md](PROJECT_STATUS.md) para o estado atual de implementação.
+`from_json_file` turns a canonical `tokenizer.json` into a `Tokenizer`.
 
----
+**Why separate:** this just makes it optional for some usecases!
+</details>
 
-## 🗺️ Roadmap
+<details>
+<summary><b><code>tk-convert</code></b> — the upgrade pass</summary>
 
-Ver [ROADMAP.md](ROADMAP.md) para o cronograma oficial das etapas 00-06.
+`canonicalize_file` rewrites legacy a `tokenizer.json` written by any older version of this library into
+the canonical form the reader accepts. A pure JSON→JSON rewrite; it depends on nothing but
+`std::path` and `serde_json`.
+
+**Why separate:** every config ever published stays readable without the runtime carrying a decade
+of compatibility branches. But, the legacy code amounted to quite a lot of the final crate size. Disabling it allows on device builds to be smaller.
+</details>
+
+<details>
+<summary><b><code>tk-train</code></b> — the training half</summary>
+
+The `Trainer` trait, every concrete `*Trainer`, `TrainerWrapper` and the `Trainable` extension.
+
+The `tokenizers` crate does not re-export it. Its API will still change, so the crate stays 0.x
+until it settles. It trains only the models whose feature is on (`bpe`, `unigram`, `wordpiece`,
+`wordlevel`). Add `esaxx_fast` for the C++ suffix array behind Unigram training.
+
+**Why separate:** training is a batch job on a workstation; inference is a hot loop in a server.
+They have opposite constraints, so they get opposite dependency budgets.
+</details>
+
+<details>
+<summary><b><code>bitmap_gen</code></b> — dev-only table generator</summary>
+
+`cargo run -p bitmap_gen` regenerates `bitcannon`'s committed classify tables from `unicode-properties`, emitting one `Atom` tag per codepoint.
+
+**Why separate — this is what buys the zero Unicode dependency.** `unicode-properties` is a
+dependency of *this* crate and of nothing else: the tables it produces are checked into
+`bitcannon/src/classify/atom_tables.rs` as ordinary source, so the Unicode data is resolved once, at
+development time, by a crate that is never linked into anything that ships and is never published.
+No build script either — `bitcannon` compiles with no code generation step, and a release binary
+contains the tags without containing a Unicode crate to derive them. The release workflow re-runs
+the generator and fails if the committed table differs, so "baked" cannot silently mean "stale".
+</details>
+
+<details>
+<summary><b><code>tokenizers</code></b> — umbrella</summary>
+
+A thin re-export so existing `tokenizers::…` paths keep working. Depend on this one unless you know
+you want less.
+</details>
+
+## Hardware
+
+**No SIMD is required.** Every kernel has a portable path that is always compiled and is the
+byte-exact test oracle for its vectorised siblings, so correctness never depends on a kernel being
+present — only throughput does.
+
+<details>
+<summary>Which ops are hardware-adapted</summary>
+
+| op | aarch64 | x86_64 | wasm32 | portable fallback |
+|---|---|---|---|---|
+| Unicode atom classify | NEON (baseline) | AVX-512 VBMI → SSE4.1/SSSE3, runtime-detected | SIMD128 | `classify_scalar` |
+| bitstream block build | NEON | SSE/AVX | — | `build_block_scalar` |
+| literal & added-token scan | NEON | x86_64 | — | scalar |
+| vocab bucket nibble match | NEON | — | — | scalar |
+
+aarch64 selects at compile time (NEON is baseline). x86_64 dispatches at runtime via
+`is_x86_feature_detected!`, so one binary covers every x86_64 CPU since 2008. wasm32 needs the
+`simd128` target feature; without it, the scalar walk.
+</details>
+
+# Acknowledgements
+
+This work stands on the shoulders of a lot of open source projects. Thanks to all of them for their great work.
+
+[gigatoken](https://github.com/marcelroed/gigatoken),
+[tiktoken](https://crates.io/crates/tiktoken-rs), [kitoken](https://crates.io/crates/kitoken),
+[tokie](https://crates.io/crates/tokie), [fastokens](https://crates.io/crates/fastokens),
+[wordchipper](https://crates.io/crates/wordchipper) and
+[ai-tokenizer](https://www.npmjs.com/package/ai-tokenizer) each pushed on what a fast tokenizer can
+be; we read that work, and several of the ideas above reached us because another project showed
+they were worth trying.
+
+Docs: [guide](https://huggingface.co/docs/tokenizers/index) ·
+[quicktour](https://huggingface.co/docs/tokenizers/quicktour) ·
+[docs.rs](https://docs.rs/tokenizers/)
